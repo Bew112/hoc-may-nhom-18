@@ -106,7 +106,7 @@ def khoi_dong():
         if _DATA or TRANG_THAI["loi"] or getattr(khoi_dong, "da_chay", False):
             return
         khoi_dong.da_chay = True
-    threading.Thread(target=_huan_luyen, daemon=True).start()
+    _huan_luyen()
 
 
 def schema():
