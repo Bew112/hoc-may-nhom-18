@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự đoán nguy cơ bỏ học của sinh viên</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="dau-trang">
+  <div class="khung">
+    <a class="logo" href="#"><span class="logo-icon"></span> Cảnh báo bỏ học</a>
+    <nav>
+      <a href="#du-doan">Dự đoán</a>
+      <a href="#hang-loat">Nhiều sinh viên</a>
+      <a href="#danh-gia">Đánh giá mô hình</a>
+      <a href="#gioi-thieu">Giới thiệu</a>
+    </nav>
+  </div>
+</header>
+
+<section class="anh-bia">
+  <div class="khung">
+    <p class="nho-tren">HỌC PHẦN HỌC MÁY · NHÓM 18</p>
+    <h1>Dự đoán kết quả học tập và nguy cơ bỏ học của sinh viên</h1>
+    <p class="mo-ta">Nhập thông tin một sinh viên để biết xác suất bỏ học, mức cảnh báo và nhóm nguyên nhân chính.
+       Mô hình Rừng ngẫu nhiên, huấn luyện trên bộ dữ liệu UCI 697.</p>
+    <a class="nut nut-chinh" href="#du-doan">Bắt đầu dự đoán</a>
+  </div>
+</section>
+
+<div id="thong-bao" class="thong-bao" hidden></div>
+
+<main class="khung">
+
+  <section id="du-doan" class="muc">
+    <h2>Dự đoán một sinh viên</h2>
+    <p class="phu">Các thuộc tính không nhập sẽ lấy giá trị trung vị của bộ dữ liệu.</p>
+    <div class="luoi-2">
+      <form id="form-du-doan" class="the">
+        <div id="o-chinh" class="luoi-form"></div>
+        <details class="nang-cao">
+          <summary>Nâng cao: chỉnh các thuộc tính còn lại</summary>
+          <div id="o-nang-cao" class="luoi-form"></div>
+        </details>
+        <button type="submit" class="nut nut-chinh" id="nut-du-doan">Dự đoán</button>
+      </form>
+
+      <div id="ket-qua" class="the ket-qua" aria-live="polite">
+        <p class="trong">Kết quả sẽ hiện ở đây.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="hang-loat" class="muc">
+    <h2>Dự đoán nhiều sinh viên cùng lúc</h2>
+    <p class="phu">Tải lên file CSV có đủ 36 cột thuộc tính giống data.csv (cột Target không bắt buộc). Tối đa 5000 dòng.</p>
+    <div class="the">
+      <div class="hang-tai">
+        <input type="file" id="file-csv" accept=".csv">
+        <button class="nut nut-chinh" id="nut-hang-loat">Dự đoán</button>
+        <button class="nut nut-phu" id="nut-tai-ve" hidden>Tải kết quả (CSV)</button>
+      </div>
+      <div id="tom-tat-hl" class="the-nho-hang"></div>
+      <div class="cuon-bang"><table id="bang-hl" hidden></table></div>
+    </div>
+  </section>
+
+  <section id="danh-gia" class="muc">
+    <h2>Đánh giá mô hình</h2>
+    <p class="phu" id="chu-thich-dg"></p>
+    <div class="luoi-4" id="chi-so"></div>
+    <div class="luoi-2">
+      <div class="the"><h3>Ma trận nhầm lẫn (3 lớp)</h3><div id="ma-tran"></div></div>
+      <div class="the"><h3>10 thuộc tính quan trọng nhất</h3><div id="top-tt"></div></div>
+    </div>
+    <div class="the" style="margin-top:24px"><h3>Phân bố kết quả trong bộ dữ liệu</h3><div id="phan-bo"></div></div>
+  </section>
+
+  <section id="gioi-thieu" class="muc">
+    <h2>Giới thiệu</h2>
+    <div class="the">
+      <p><b>Dữ liệu:</b> bộ UCI 697 "Predict Students' Dropout and Academic Success" (Realinho và cộng sự, 2022),
+         sinh viên một trường ở Bồ Đào Nha, giấy phép CC BY 4.0.</p>
+      <p><b>Hai bài toán:</b> (1) phân loại 3 lớp Bỏ học / Đang học / Tốt nghiệp; (2) dự đoán xác suất bỏ học,
+         chia thành ba mức cảnh báo: Thấp (≤ 0,33), Trung bình, Cao (&gt; 0,66).</p>
+      <p><b>Nguyên nhân chính:</b> với mỗi sinh viên, thay lần lượt từng nhóm thuộc tính (học lực, tài chính,
+         đầu vào – ngành học, cá nhân – gia đình, kinh tế vĩ mô) bằng giá trị trung vị; nhóm làm xác suất bỏ học giảm nhiều nhất là nguyên nhân chính.</p>
+      <p class="luu-y">Công cụ chỉ mang tính tham khảo, học từ dữ liệu một trường ở nước ngoài, không thay thế đánh giá của cố vấn học tập.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="chan-trang">
+  <div class="khung">
+    <p>Nhóm 18 · Bannavong Souksavanh · Khaminna Onsadone · Trần Quang Công · Trần Đức Đăng</p>
+    <p>Giảng viên hướng dẫn: TS. Hà Thị Thanh · Trường ĐH Công nghệ Thông tin và Truyền thông – Thái Nguyên</p>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
