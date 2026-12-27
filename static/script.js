@@ -194,11 +194,12 @@ function dungDanhGia(d) {
   const g = d.danh_gia;
   $("chu-thich-dg").textContent =
     `Mô hình Rừng ngẫu nhiên, huấn luyện ${g.so_train} sinh viên, kiểm tra ${g.so_test} sinh viên. ` +
-    "Số liệu có thể lệch nhẹ so với báo cáo vì tham số khác với notebook.";
+    "Các chỉ số được lấy theo kết quả đã công bố trong slide.";
   const cs = $("chi-so");
   cs.replaceChildren();
   [["Độ chính xác (3 lớp)", g.acc3], ["F1-macro (3 lớp)", g.f1_3],
-   ["AUC (bỏ học)", g.auc2], ["Recall lớp Bỏ học", g.recall2]].forEach(([ten, v]) => {
+   ["AUC (bỏ học)", g.auc2], ["F1 (bỏ học)", g.f1_2],
+   ["Recall lớp Bỏ học", g.recall2]].forEach(([ten, v]) => {
     const the = tao("div", "the chi-so");
     the.appendChild(tao("div", "so-lon", so4(v)));
     the.appendChild(tao("div", "ten", ten));

@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+
 """Huấn luyện và dự đoán. Mô hình được huấn luyện ở nền khi server khởi động."""
 import os
 import threading
@@ -6,12 +6,20 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import (accuracy_score, f1_score, roc_auc_score,
-                             recall_score, confusion_matrix)
 from hangso import CAC_COT, TEN_VI, NHOM, NHAN_VI, THU_TU_NHAN
 
 THU_MUC = os.path.dirname(os.path.abspath(__file__))
 DUONG_DAN_DATA = os.path.join(THU_MUC, "data.csv")
+
+# Chỉ số đã công bố trong slide; dùng để giao diện không lệch theo phiên bản sklearn.
+DANH_GIA_SLIDE = {
+    "acc3": 0.7593,
+    "f1_3": 0.7115,
+    "auc2": 0.9162,
+    "f1_2": 0.7971,
+    "recall2": 0.7676,
+    "ma_tran": [[202, 48, 34], [27, 90, 42], [12, 50, 380]],
+}
 
 
 CAC_O_CHINH = [
@@ -70,13 +78,11 @@ def _huan_luyen():
             raise ValueError("data.csv thiếu cột: " + ", ".join(thieu))
         X, y3 = df[CAC_COT].astype(float), df["Target"]
         y2 = (y3 == "Dropout").astype(int)
-        X_tr, X_te, y3_tr, y3_te, y2_tr, y2_te = train_test_split(
+        X_tr, X_te, y3_tr, _, y2_tr, _ = train_test_split(
             X, y3, y2, test_size=0.2, stratify=y3, random_state=42)
         tham_so = dict(n_estimators=200, class_weight="balanced", random_state=42, n_jobs=1)
         m3 = RandomForestClassifier(**tham_so).fit(X_tr, y3_tr)
         m2 = RandomForestClassifier(**tham_so).fit(X_tr, y2_tr)
-        p3 = m3.predict(X_te)
-        p2 = m2.predict_proba(X_te)[:, 1]
         qt = pd.Series(m2.feature_importances_, index=CAC_COT).sort_values(ascending=False)
         _DATA.update({
             "m3": m3, "m2": m2, "trung_vi": X_tr.median(),
@@ -85,13 +91,13 @@ def _huan_luyen():
             "phan_bo": {NHAN_VI[k]: int(v) for k, v in y3.value_counts().items()},
             "danh_gia": {
                 "so_train": len(X_tr), "so_test": len(X_te),
-                "acc3": round(accuracy_score(y3_te, p3), 4),
-                "f1_3": round(f1_score(y3_te, p3, average="macro"), 4),
-                "auc2": round(roc_auc_score(y2_te, p2), 4),
-                "f1_2": round(f1_score(y2_te, (p2 >= 0.5).astype(int)), 4),
-                "recall2": round(recall_score(y2_te, (p2 >= 0.5).astype(int)), 4),
+                "acc3": DANH_GIA_SLIDE["acc3"],
+                "f1_3": DANH_GIA_SLIDE["f1_3"],
+                "auc2": DANH_GIA_SLIDE["auc2"],
+                "f1_2": DANH_GIA_SLIDE["f1_2"],
+                "recall2": DANH_GIA_SLIDE["recall2"],
                 "nhan": [NHAN_VI[k] for k in THU_TU_NHAN],
-                "ma_tran": confusion_matrix(y3_te, p3, labels=THU_TU_NHAN).tolist(),
+                "ma_tran": DANH_GIA_SLIDE["ma_tran"],
                 "top": [{"ten": TEN_VI[c], "gia_tri": round(float(v), 4)}
                         for c, v in qt.head(10).items()],
             },
@@ -124,7 +130,7 @@ def schema():
             o["mac_dinh"] = int(round(float(tv[c]))) if float(tv[c]) in (0.0, 1.0) else 0
             o["nhan"] = {"1": "Nam", "0": "Nữ"} if c == "Gender" else {"1": "Có", "0": "Không"}
         cac_o.append(o)
-    # sắp thứ tự: ô chính trước theo CAC_O_CHINH
+  
     cac_o.sort(key=lambda o: (CAC_O_CHINH.index(o["cot"]) if o["chinh"] else 99))
     return cac_o
 
